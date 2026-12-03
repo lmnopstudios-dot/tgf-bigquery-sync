@@ -40,7 +40,7 @@ services:
     name: oracle-shopify-order-lines
     runtime: node
     schedule: "43 */2 * * *"
-    buildCommand: npm ci --ignore-scripts
+    buildCommand: npm install --ignore-scripts
     startCommand: node shopify/order-line-refresh.js --mode scheduled --project gf-full-data --overlap-minutes 120
     envVars: *collector-env
   - type: cron
