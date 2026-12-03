@@ -37,6 +37,13 @@ services:
       - key: GOOGLE_ADS_API_VERSION
         value: v22
   - type: cron
+    name: oracle-shopify-order-lines
+    runtime: node
+    schedule: "43 */2 * * *"
+    buildCommand: npm install --ignore-scripts
+    startCommand: node shopify/order-line-refresh.js --mode scheduled --project gf-full-data --overlap-minutes 120
+    envVars: *collector-env
+  - type: cron
     name: oracle-ga4
     runtime: node
     schedule: "15 5 * * *"
