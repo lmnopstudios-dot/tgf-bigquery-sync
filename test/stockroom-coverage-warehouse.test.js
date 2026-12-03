@@ -1,0 +1,4 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readWarehouseDay,warehouseSnapshotSql} from '../shopify/stockroom-coverage-warehouse.js';
+test('all feed data is obtained in one read-only bounded snapshot',async()=>{let calls=0;const bigquery={query:async q=>{calls++;assert.match(q.query,/order_locations/);assert.match(q.query,/order_customers/);assert.match(q.query,/order_line_items/);assert.doesNotMatch(q.query,/\b(INSERT|UPDATE|DELETE|MERGE)\b/);return [[{locations:[],customers:[],lines:[],location_sync:{value:'2026-12-04T12:00:00Z'},customer_sync:null,line_sync:null}]];}};const r=await readWarehouseDay({bigquery,project:'gf-full-data',location:'EU',day:'2026-12-03',sourceIds:[]});assert.equal(calls,1);assert.equal(r.feedSync.order_locations,'2026-12-04T12:00:00Z');assert.throws(()=>warehouseSnapshotSql('invalid; SELECT'),/INVALID/);});

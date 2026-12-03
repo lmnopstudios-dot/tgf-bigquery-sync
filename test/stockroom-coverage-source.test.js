@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {londonDayBounds,collectShopifyDay} from '../shopify/stockroom-coverage-source.js';
+test('London reporting boundaries include daylight-saving transitions',()=>{assert.deepEqual(londonDayBounds('2026-03-29'),{start:'2026-03-29T00:00:00.000Z',end:'2026-03-29T23:00:00.000Z'});assert.deepEqual(londonDayBounds('2026-10-25'),{start:'2026-10-24T23:00:00.000Z',end:'2026-10-26T00:00:00.000Z'});});
+test('zero day requires exact counts and two completed listings',async()=>{let calls=0;const graphql=async q=>{calls++;return q.includes('StockroomCount')?{ordersCount:{count:0,precision:'EXACT'}}:{orders:{nodes:[],pageInfo:{hasNextPage:false,endCursor:null}}};};const r=await collectShopifyDay({graphql,day:'2026-12-03'});assert.equal(r.sourceComplete,true);assert.equal(r.orders.length,0);assert.equal(calls,5);});
+test('inexact counts and incomplete pages fail closed',async()=>{await assert.rejects(collectShopifyDay({day:'2026-12-03',graphql:async()=>({ordersCount:{count:0,precision:'AT_LEAST'}})}),/INEXACT/);await assert.rejects(collectShopifyDay({day:'2026-12-03',graphql:async q=>q.includes('StockroomCount')?{ordersCount:{count:0,precision:'EXACT'}}:{orders:{nodes:[],pageInfo:{hasNextPage:true,endCursor:null}}}}),/INVALID_CURSOR/);});
